@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #080809;
+    color: #E5DFD3;
+    font-family: 'Inter', system-ui, sans-serif;
+    overscroll-behavior: none;
+  }
+}
+
+.gameplay-touch-lock {
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@keyframes dreadFlicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 18px rgba(161, 18, 32, 0.52)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9));
+  }
+  20%, 24%, 55% {
+    opacity: 0.78;
+    filter: drop-shadow(0 0 8px rgba(101, 8, 16, 0.3)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.95));
+  }
+}
+
+@keyframes fogDrift {
+  0% {
+    transform: translateX(-8%) translateY(0px) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(6%) translateY(-4px) scale(1.06);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(-8%) translateY(0px) scale(1);
+    opacity: 0.35;
+  }
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translateY(10px) translateX(0px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-28px) translateX(8px);
+    opacity: 0;
+  }
+}
+
+.dread-logo-flicker {
+  animation: dreadFlicker 7.5s infinite;
+}
+
+.dread-fog-drift {
+  animation: fogDrift 14s ease-in-out infinite;
+}
+
+.dread-ember {
+  animation: emberFloat 6s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080809;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(184, 155, 101, 0.4);
+  border-radius: 9999px;
+}

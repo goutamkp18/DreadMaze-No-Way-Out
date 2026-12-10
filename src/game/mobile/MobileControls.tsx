@@ -24,7 +24,7 @@ export const MobileControls: React.FC = () => {
   const lookLastPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (s.phase !== 'active' || s.inventoryOpen || s.algoVisOpen || s.activePuzzle) {
+    if (s.phase !== 'active' || s.inventoryOpen || s.algoVisOpen || s.minimapExpanded || s.activePuzzle) {
       joystickPointerId.current = null;
       lookPointerId.current = null;
       setKnobOffset({ x: 0, y: 0 });
@@ -33,10 +33,10 @@ export const MobileControls: React.FC = () => {
       setCrouchUiActive(false);
       clearMobileInputState();
     }
-  }, [s.phase, s.inventoryOpen, s.algoVisOpen, s.activePuzzle]);
+  }, [s.phase, s.inventoryOpen, s.algoVisOpen, s.minimapExpanded, s.activePuzzle]);
 
   if (!isMobile || s.screen !== 'playing' || s.phase !== 'active') return null;
-  if (s.inventoryOpen || s.algoVisOpen || s.activePuzzle) return null;
+  if (s.inventoryOpen || s.algoVisOpen || s.minimapExpanded || s.activePuzzle) return null;
 
   const joyDiameter = s.joystickSize;
   const maxRadius = joyDiameter * 0.38;

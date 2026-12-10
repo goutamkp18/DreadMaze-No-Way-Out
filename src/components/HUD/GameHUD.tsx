@@ -81,11 +81,12 @@ export const GameHUD: React.FC = () => {
         }}
         className="flex items-start justify-between gap-3"
       >
-        {/* Top-Left: Compact Objective & Keys + Optional Minimap */}
+        {/* Top-Left: Compact Minimap + Compact Objective & Keys */}
         {s.hudVisible ? (
-          <div className="flex flex-col items-start gap-2">
+          <div className="flex items-start gap-2.5">
+            <Minimap />
             <div className="rounded-lg border border-[#B89B65]/35 bg-[#080809]/70 px-3 py-1.5 backdrop-blur-sm shadow-lg">
-              <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-[#B89B65] uppercase">
+              <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-[#B89B65] uppercase">
                 <KeyRound className="w-3 h-3 text-[#B89B65]" />
                 <span>{objectiveTitle}</span>
               </div>
@@ -94,7 +95,6 @@ export const GameHUD: React.FC = () => {
                 {totalKeys}
               </div>
             </div>
-            <Minimap />
           </div>
         ) : (
           <div />

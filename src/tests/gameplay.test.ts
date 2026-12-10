@@ -5,6 +5,7 @@ import { OPPOSITE_DIR } from '../algorithms/gridGraph';
 import { Direction } from '../algorithms/types';
 import { computeCellLightingZones } from '../game/lighting/lightingZones';
 import { resolveTargetInteractable } from '../game/interaction/interactionSystem';
+import { liveRuntime } from '../game/liveState';
 import { cellToWorld } from '../utilities/worldCoords';
 import { useGameStore } from '../stores/useGameStore';
 
@@ -171,5 +172,35 @@ describe('Gameplay Store, Progression & Ghost Obstacle Avoidance', () => {
     expect(useGameStore.getState().joystickSize).toBe(108);
     expect(useGameStore.getState().leftHanded).toBe(false);
     expect(useGameStore.getState().floatingJoystick).toBe(false);
+  });
+
+  it('handles expandable minimap lifecycle, input clearing, difficulty restrictions, and auto-close', () => {
+    const s = useGameStore.getState();
+    liveRuntime.mobileMoveX = 0.8;
+    liveRuntime.mobileSprintActive = true;
+
+    // Normal mode allows expanding while keeping game world active
+    s.toggleMinimapExpanded();
+    expect(useGameStore.getState().minimapExpanded).toBe(true);
+    expect(useGameStore.getState().phase).toBe('active');
+    expect(liveRuntime.mobileMoveX).toBe(0);
+    expect(liveRuntime.mobileSprintActive).toBe(false);
+
+    // Auto-closes on game over
+    s.applyPlayerDamage(120);
+    expect(useGameStore.getState().phase).toBe('gameover');
+    expect(useGameStore.getState().minimapExpanded).toBe(false);
+
+    // Auto-closes on victory
+    s.startNewGame('easy', 'MINIMAP-VIC', true);
+    s.setMinimapExpanded(true);
+    expect(useGameStore.getState().minimapExpanded).toBe(true);
+    s.triggerVictory();
+    expect(useGameStore.getState().minimapExpanded).toBe(false);
+
+    // Disabled on Hard / Nightmare
+    s.startNewGame('hard', 'MINIMAP-HARD', true);
+    s.toggleMinimapExpanded();
+    expect(useGameStore.getState().minimapExpanded).toBe(false);
   });
 });

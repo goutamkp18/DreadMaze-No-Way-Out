@@ -354,7 +354,7 @@ export const MainMenu: React.FC = () => {
                 ['F', 'Toggle Flashlight'],
                 ['R', 'Replace Flashlight Battery'],
                 ['Tab', 'Open Inventory & Lore Notes'],
-                ['M', 'Toggle Minimap (Easy & Normal)'],
+                ['M', 'Expand / Minimize Map (Easy & Normal)'],
                 ['H', 'Use Bitmask DP Escape Hint'],
                 ['V', 'Live Algorithm Visualization Mode'],
                 ['Esc', 'Pause & Save'],

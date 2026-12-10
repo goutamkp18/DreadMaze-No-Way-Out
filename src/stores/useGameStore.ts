@@ -204,6 +204,7 @@ export interface GameStoreState {
   activePuzzle: PuzzleSpec | null;
   inventoryOpen: boolean;
   minimapVisible: boolean;
+  minimapExpanded: boolean;
 
   // Algorithm Visualization Mode (V)
   algoVisOpen: boolean;
@@ -294,6 +295,8 @@ export interface GameStoreState {
   reloadBattery: () => void;
   toggleInventory: () => void;
   toggleMinimap: () => void;
+  setMinimapExpanded: (expanded: boolean) => void;
+  toggleMinimapExpanded: () => void;
   toggleAlgoVis: () => void;
   setAlgoVisPaused: (paused: boolean) => void;
   setAlgoVisSpeed: (speed: number) => void;
@@ -389,6 +392,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   activePuzzle: null,
   inventoryOpen: false,
   minimapVisible: true,
+  minimapExpanded: false,
 
   algoVisOpen: false,
   algoVisPaused: false,
@@ -556,6 +560,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       activePuzzle: null,
       inventoryOpen: false,
       minimapVisible: cfg.minimapMode !== 'disabled',
+      minimapExpanded: false,
       algoVisOpen: false,
       algoVisPaused: false,
       playerAStarMetrics: initialAStar,
@@ -652,6 +657,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       ghostEncounters: snap.ghostEncounters,
       ghosts,
       minimapVisible: cfg.minimapMode !== 'disabled',
+      minimapExpanded: false,
       algoVisOpen: false,
       inventoryOpen: false,
       activePuzzle: null,
@@ -697,7 +703,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   pauseGame: () => {
     const s = get();
     clearMobileInputState();
-    if (s.phase === 'active') set({ phase: 'paused' });
+    if (s.phase === 'active') set({ phase: 'paused', minimapExpanded: false });
   },
   resumeGame: () => {
     const s = get();
@@ -714,6 +720,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       algoVisOpen: false,
       inventoryOpen: false,
       activePuzzle: null,
+      minimapExpanded: false,
     });
   },
 
@@ -770,8 +777,39 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       if (DIFFICULTY_CONFIGS[s.difficulty].minimapMode === 'disabled') {
         return { statusMessage: 'Minimap is cursed and disabled on this difficulty.' };
       }
-      return { minimapVisible: !s.minimapVisible };
+      return { minimapVisible: !s.minimapVisible, minimapExpanded: false };
     }),
+
+  setMinimapExpanded: (expanded) => {
+    const s = get();
+    if (expanded && DIFFICULTY_CONFIGS[s.difficulty].minimapMode === 'disabled') {
+      set({ statusMessage: 'Minimap is cursed and disabled on this difficulty.' });
+      return;
+    }
+    if (expanded) {
+      clearMobileInputState();
+      if (typeof document !== 'undefined' && document.pointerLockElement) {
+        document.exitPointerLock?.();
+      }
+    }
+    set({ minimapExpanded: expanded, minimapVisible: true });
+  },
+
+  toggleMinimapExpanded: () => {
+    const s = get();
+    if (DIFFICULTY_CONFIGS[s.difficulty].minimapMode === 'disabled') {
+      set({ statusMessage: 'Minimap is cursed and disabled on this difficulty.' });
+      return;
+    }
+    const next = !s.minimapExpanded;
+    if (next) {
+      clearMobileInputState();
+      if (typeof document !== 'undefined' && document.pointerLockElement) {
+        document.exitPointerLock?.();
+      }
+    }
+    set({ minimapExpanded: next, minimapVisible: true });
+  },
 
   toggleAlgoVis: () => set((s) => ({ algoVisOpen: !s.algoVisOpen })),
   setAlgoVisPaused: (algoVisPaused) => set({ algoVisPaused }),
@@ -1014,6 +1052,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     set({
       phase: 'victory',
+      minimapExpanded: false,
       finalScore: Math.max(100, score),
       routeEfficiencyPercent: efficiency,
       leaderboards: nextBoards,
@@ -1030,6 +1069,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       health: 0,
       phase: 'gameover',
+      minimapExpanded: false,
       finalScore: score,
     });
   },

@@ -86,6 +86,10 @@ export const FirstPersonPlayer: React.FC<FirstPersonPlayerProps> = ({ maze }) =>
           s.toggleAlgoVis();
           return;
         }
+        if (s.minimapExpanded) {
+          s.setMinimapExpanded(false);
+          return;
+        }
         if (s.phase === 'active') {
           s.pauseGame();
           if (document.pointerLockElement) document.exitPointerLock();
@@ -108,7 +112,7 @@ export const FirstPersonPlayer: React.FC<FirstPersonPlayerProps> = ({ maze }) =>
         s.toggleInventory();
         if (document.pointerLockElement) document.exitPointerLock();
       } else if (code === 'KeyM') {
-        s.toggleMinimap();
+        s.toggleMinimapExpanded();
       } else if (code === 'KeyV') {
         s.toggleAlgoVis();
         if (document.pointerLockElement) document.exitPointerLock();
@@ -127,7 +131,14 @@ export const FirstPersonPlayer: React.FC<FirstPersonPlayerProps> = ({ maze }) =>
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement !== gl.domElement) return;
       const s = useGameStore.getState();
-      if (s.phase !== 'active' || s.inventoryOpen || s.algoVisOpen || s.activePuzzle) return;
+      if (
+        s.phase !== 'active' ||
+        s.inventoryOpen ||
+        s.algoVisOpen ||
+        s.minimapExpanded ||
+        s.activePuzzle
+      )
+        return;
 
       const sens = 0.0021 * s.mouseSensitivity;
       yawRef.current -= e.movementX * sens;
@@ -154,6 +165,7 @@ export const FirstPersonPlayer: React.FC<FirstPersonPlayerProps> = ({ maze }) =>
         s.phase === 'active' &&
         !s.inventoryOpen &&
         !s.algoVisOpen &&
+        !s.minimapExpanded &&
         !s.activePuzzle &&
         document.pointerLockElement !== gl.domElement
       ) {
@@ -209,7 +221,11 @@ export const FirstPersonPlayer: React.FC<FirstPersonPlayerProps> = ({ maze }) =>
     const cfg = DIFFICULTY_CONFIGS[store.difficulty];
     const keys = keysPressed.current;
 
-    const modalOpen = store.inventoryOpen || store.algoVisOpen || Boolean(store.activePuzzle);
+    const modalOpen =
+      store.inventoryOpen ||
+      store.algoVisOpen ||
+      store.minimapExpanded ||
+      Boolean(store.activePuzzle);
 
     // Apply simultaneous multi-touch camera rotation deltas cleanly
     if (!modalOpen && (liveRuntime.mobileLookDeltaX !== 0 || liveRuntime.mobileLookDeltaY !== 0)) {
